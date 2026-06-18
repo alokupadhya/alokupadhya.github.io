@@ -8,6 +8,7 @@ const items = [
   { id: "projects", label: "Work" },
   { id: "experience", label: "Experience" },
   { id: "services", label: "Services" },
+  { id: "learning", label: "10x Learning" },
   { id: "contact", label: "Contact" },
 ];
 

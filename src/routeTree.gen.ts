@@ -9,38 +9,92 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LearnRouteImport } from './routes/learn'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LearnIndexRouteImport } from './routes/learn.index'
+import { Route as LearnCategoryRouteImport } from './routes/learn.$category'
+import { Route as LearnCategoryTopicRouteImport } from './routes/learn.$category_.$topic'
 
+const LearnRoute = LearnRouteImport.update({
+  id: '/learn',
+  path: '/learn',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearnIndexRoute = LearnIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LearnRoute,
+} as any)
+const LearnCategoryRoute = LearnCategoryRouteImport.update({
+  id: '/$category',
+  path: '/$category',
+  getParentRoute: () => LearnRoute,
+} as any)
+const LearnCategoryTopicRoute = LearnCategoryTopicRouteImport.update({
+  id: '/$category_/$topic',
+  path: '/$category/$topic',
+  getParentRoute: () => LearnRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/learn': typeof LearnRouteWithChildren
+  '/learn/$category': typeof LearnCategoryRoute
+  '/learn/': typeof LearnIndexRoute
+  '/learn/$category/$topic': typeof LearnCategoryTopicRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/learn/$category': typeof LearnCategoryRoute
+  '/learn': typeof LearnIndexRoute
+  '/learn/$category/$topic': typeof LearnCategoryTopicRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/learn': typeof LearnRouteWithChildren
+  '/learn/$category': typeof LearnCategoryRoute
+  '/learn/': typeof LearnIndexRoute
+  '/learn/$category_/$topic': typeof LearnCategoryTopicRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/learn'
+    | '/learn/$category'
+    | '/learn/'
+    | '/learn/$category/$topic'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/learn/$category' | '/learn' | '/learn/$category/$topic'
+  id:
+    | '__root__'
+    | '/'
+    | '/learn'
+    | '/learn/$category'
+    | '/learn/'
+    | '/learn/$category_/$topic'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LearnRoute: typeof LearnRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/learn': {
+      id: '/learn'
+      path: '/learn'
+      fullPath: '/learn'
+      preLoaderRoute: typeof LearnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +102,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learn/': {
+      id: '/learn/'
+      path: '/'
+      fullPath: '/learn/'
+      preLoaderRoute: typeof LearnIndexRouteImport
+      parentRoute: typeof LearnRoute
+    }
+    '/learn/$category': {
+      id: '/learn/$category'
+      path: '/$category'
+      fullPath: '/learn/$category'
+      preLoaderRoute: typeof LearnCategoryRouteImport
+      parentRoute: typeof LearnRoute
+    }
+    '/learn/$category_/$topic': {
+      id: '/learn/$category_/$topic'
+      path: '/$category/$topic'
+      fullPath: '/learn/$category/$topic'
+      preLoaderRoute: typeof LearnCategoryTopicRouteImport
+      parentRoute: typeof LearnRoute
+    }
   }
 }
 
+interface LearnRouteChildren {
+  LearnCategoryRoute: typeof LearnCategoryRoute
+  LearnIndexRoute: typeof LearnIndexRoute
+  LearnCategoryTopicRoute: typeof LearnCategoryTopicRoute
+}
+
+const LearnRouteChildren: LearnRouteChildren = {
+  LearnCategoryRoute: LearnCategoryRoute,
+  LearnIndexRoute: LearnIndexRoute,
+  LearnCategoryTopicRoute: LearnCategoryTopicRoute,
+}
+
+const LearnRouteWithChildren = LearnRoute._addFileChildren(LearnRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LearnRoute: LearnRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
