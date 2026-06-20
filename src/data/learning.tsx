@@ -4,12 +4,33 @@ import { Binary, Braces, Database } from "lucide-react";
 import { BinarySearchSim } from "@/components/learning/sims/BinarySearchSim";
 import { LinearSearchSim } from "@/components/learning/sims/LinearSearchSim";
 import { BubbleSortSim } from "@/components/learning/sims/BubbleSortSim";
+import { systemDesign } from "./system-design";
 
 export type TopicStatus = "available" | "coming-soon";
 
 export interface CodeSample {
   python: string;
   javascript: string;
+}
+
+/* Rich article content — an ordered list of sections, each a list of blocks. */
+export type Block =
+  | { kind: "p"; text: string }
+  | { kind: "list"; items: string[]; ordered?: boolean }
+  | {
+      kind: "callout";
+      tone: "tip" | "warning" | "mistake" | "interview" | "note";
+      title?: string;
+      text: string;
+    }
+  | { kind: "table"; headers: string[]; rows: string[][] }
+  | { kind: "code"; python?: string; javascript?: string; lang?: "text" | "bash"; code?: string }
+  | { kind: "diagram"; Component: ComponentType };
+
+export interface Section {
+  id: string;
+  title: string;
+  blocks: Block[];
 }
 
 export interface Topic {
@@ -21,6 +42,8 @@ export interface Topic {
   keyPoints?: string[];
   code?: CodeSample;
   Simulation?: ComponentType;
+  /** Rich, multi-section article body. When present the article renders this. */
+  content?: Section[];
 }
 
 export interface Subcategory {
@@ -173,6 +196,7 @@ export const categories: Category[] = [
       },
     ],
   },
+  systemDesign,
   {
     slug: "programming-languages",
     title: "Programming Languages",
